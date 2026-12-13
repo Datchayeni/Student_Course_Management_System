@@ -5,13 +5,19 @@ const mongoose = require("mongoose");
 const User = require("../models/User");
 const Message = require("../models/Message");
 const Notification = require("../models/Notification");
-const { allowedOrigins } = require("./cors");
+const { isOriginAllowed } = require("./cors");
 
 function initializeSocket(httpServer) {
   const io = new Server(httpServer, {
     cors: {
-      origin: allowedOrigins,
-      methods: ["GET", "POST"]
+      origin(origin, callback) {
+        if (isOriginAllowed(origin)) {
+          return callback(null, true);
+        }
+        return callback(new Error("Not allowed by CORS"));
+      },
+      methods: ["GET", "POST"],
+      credentials: true
     }
   });
 
